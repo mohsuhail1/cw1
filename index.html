@@ -1,0 +1,144 @@
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Vue.js Pet Depot</title>
+        <script src="https://unpkg.com/vue@2.7.8/dist/vue.js"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
+</head>
+<body>
+    <div id="app">
+        <header>
+            <h1 v-text="sitename"></h1>
+            <button v-on:click="showCheckout">
+                {{ cartCount }}
+                <span class="fa-solid fa-cart-shopping"></span>
+                Checkout
+            </button>
+            <p>Cart items: <span v-text="cartCount"></span></p>
+            <p v-if="cart.length">Cart contents: <span v-text="cart.join(', ')"></span></p>
+        </header>
+        <main v-if="showProduct">
+            <figure>
+                <img v-bind:src="product.image" v-bind:alt="product.title">
+            </figure>
+            <h2 v-text="product.title"></h2>
+            <p v-text="product.description"></p>
+            <p v-text="'Price: $' + product.price"></p>
+            <p v-text="'Stock: ' + product.availableInventory"></p>
+            <button v-if="canAddToCart" v-on:click="addToCart">Add to Cart</button>
+            <button v-else disabled>Add to Cart</button>
+        </main>
+        <main v-else>
+                <h2>Checkout</h2>
+                <p>
+                    <strong>First Name:</strong>
+                    <input v-model="order.firstName"/>
+                </p>
+                <p>
+                    <strong>Last Name:</strong>
+                    <input v-model="order.lastName"/>
+                </p>
+                <p>
+                    <strong>Address:</strong> <input v-model="order.address"/>
+                </p>
+                <p>
+                    <strong>City:</strong> <input v-model="order.city"/>
+                </p>
+                <p>
+                    <strong>State:</strong>
+                    <select v-model="order.state" class="form-control">
+                        <option disabled value="">State</option>
+                        <option v-bind:value="states.AR">AR</option>
+                        <option v-bind:value="states.AL">AL</option>
+                        <option v-bind:value="states.CA">CA</option>
+                        <option v-bind:value="states.NV">NV</option>
+                    </select>
+                </p>
+                <p>
+                    <strong>Zip/Postal Code:</strong> <input v-model="order.zip"/>
+                </p>
+                <p>
+                    <input type="checkbox" id="gift" value="true" v-model="order.gift">
+                    <label for="gift">Ship as gift?</label>
+                </p>
+
+                <p>
+                    <input type="radio" id="home" value="Home" v-model="order.method">
+                    <label for="home">Home</label>
+                    <input type="radio" id="business" value="Business" v-model="order.method">
+                    <label for="business">Business</label>
+                </p>
+                <h2>Order information</h2>
+
+                <p>First Name: {{ order.firstName }}</p>
+                <p>Last Name: {{ order.lastName }}</p>
+                <p>Address: {{ order.address }}</p>
+                <p>City: {{ order.city }}</p>
+                <p>Zip: {{ order.zip }}</p>
+                <p>State: {{ order.state }}</p>
+                <p>Method: {{ order.method }}</p>
+                <p>Gift: {{ order.gift }}</p>
+
+                <button v-on:click="submitForm">Place Order</button>
+                
+        </main>
+    </div>
+    <script type="text/javascript">
+        let webstore = new Vue({
+            el: '#app', 
+            data: {
+                sitename: 'Vue.js Pet Depot', 
+                product: {
+                    id: 1001,
+                    title: 'cat food',
+                    description: 'meow !',
+                    price: 9.99,
+                    image: "images/images.jpeg",
+                    availableInventory: 5
+                },
+                cart: [],
+                showProduct: true,
+                order: {
+                    firstName: '',
+                    lastName: '',
+                    address: '',
+                    city: '',
+                    zip: '',
+                    method: 'Home',
+                    gift: false,
+                },
+
+                states: {
+                    AL: 'Alabama',
+                    AR: 'Arizona',
+                    CA: 'California',
+                    NV: 'Nevada'
+                },
+            },
+            computed: {
+                cartCount: function() {
+                    return this.cart.length;
+                },
+                canAddToCart: function() {
+                    return this.product.availableInventory > 0;
+                }
+            },
+            methods: {
+                addToCart: function() {
+                    if (this.canAddToCart) {
+                        this.cart.push(this.product.id);
+                        this.product.availableInventory -= 1;
+                    }
+                },
+                showCheckout() {
+                    this.showProduct = this.showProduct ? false : true;
+                },
+                submitForm() {
+                    alert('Order Submitted, Thank you!')
+                }
+            }
+        });
+    </script>
+</body>
+</html>
