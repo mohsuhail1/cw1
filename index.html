@@ -10,24 +10,29 @@
     <div id="app">
         <header>
             <h1 v-text="sitename"></h1>
-            <button v-if="isCartEmpty" v-on:click="showCheckout">
+            <button v-if="canShowCheckout" v-on:click="showCheckout">
                 {{ cartCount }}
                 <span class="fa-solid fa-cart-shopping"></span>
                 Checkout
             </button>
-            <p v-if="cart.length">Cart contents: <span v-text="cart.join(', ')"></span></p>
+<!--            <p v-if="cart.length">Cart contents: <span v-text="cart.join(', ')"></span></p> -->
         </header>
         <main v-if="showProduct">
+            <article v-for="product in products" :key="product.id">
+
             <figure>
-                <img height="250" v-bind:src="product.image" v-bind:alt="product.title">
+                <img height="250" v-bind:src="product.image">
             </figure>
-            <p v-text="'ID:'+ product.id"></p>
+
+            <!-- <p v-text="'ID:'+ product.id"></p> -->
             <h2 v-text="product.title"></h2>
             <p v-text="product.description"></p>
             <p v-text="'Price: $' + product.price"></p>
             <p v-text="'Stock: ' + product.availableInventory"></p>
-            <button v-if="canAddToCart" v-on:click="addToCart">Add to Cart</button>
+
+            <button v-if="canAddToCart(product)" v-on:click="addToCart(product)">Add to Cart</button>
             <button v-else disabled>Add to Cart</button>
+            </article>
         </main>
         <main v-else>
                 <h2>Checkout</h2>
@@ -89,14 +94,33 @@
             el: '#app', 
             data: {
                 sitename: 'After-school Lessons', 
-                product: {
-                    id: 1001,
-                    title: 'Piano',
-                    description: 'Learn to play the piano from scratch!',
-                    price: 9.99,
-                    image: "assets/treble_clef.jpeg",
-                    availableInventory: 5
-                },
+                products: [
+                    {
+                        id: 1001,
+                        title: 'Piano',
+                        description: 'Learn to play the piano from scratch!',
+                        price: 9.99,
+                        image: "assets/treble_clef.jpeg",
+                        availableInventory: 5
+                    },
+                    {
+                        id: 1002,
+                        title: 'Barista Workshop',
+                        description: 'Master coffee-making and Latte art',
+                        price: 4.99,
+                        image: "assets/63201.png",
+                        availableInventory: 10
+                    },
+                    {
+                        id: 1003,
+                        title: 'Chess',
+                        description: 'Learn chess from scratch, or improve your skills further!',
+                        price: 7.99,
+                        image: "assets/589743-200.png",
+                        availableInventory: 10
+                    }
+                ],
+                
                 cart: [],
                 showProduct: true,
                 order: {
@@ -121,22 +145,22 @@
                 cartCount: function() {
                     return this.cart.length;
                 },
-                canAddToCart: function() {
-                    return this.product.availableInventory > 0;
-                },
-                isCartEmpty: function() {
+                canShowCheckout: function() {
                     return this.cart.length > 0;
                 }
             },
             methods: {
-                addToCart: function() {
-                    if (this.canAddToCart) {
-                        this.cart.push(this.product.id);
-                        this.product.availableInventory -= 1;
+                canAddToCart: function(product) {
+                    return product.availableInventory > 0;
+                },
+                addToCart: function(product) {
+                    if (this.canAddToCart(product)) {
+                        this.cart.push(product.id);
+                        product.availableInventory -= 1;
                     }
                 },
                 showCheckout() {
-                    this.showProduct = this.showProduct ? false : true;
+                    this.showProduct = !this.showProduct;
                 },
                 submitForm() {
                     alert('Order Submitted, Thank you!')
