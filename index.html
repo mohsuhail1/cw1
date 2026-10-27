@@ -2,7 +2,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Vue.js Pet Depot</title>
+        <title>After-school Lessons</title>
         <script src="https://unpkg.com/vue@2.7.8/dist/vue.js"></script>
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
 </head>
@@ -10,18 +10,18 @@
     <div id="app">
         <header>
             <h1 v-text="sitename"></h1>
-            <button v-on:click="showCheckout">
+            <button v-if="isCartEmpty" v-on:click="showCheckout">
                 {{ cartCount }}
                 <span class="fa-solid fa-cart-shopping"></span>
                 Checkout
             </button>
-            <p>Cart items: <span v-text="cartCount"></span></p>
             <p v-if="cart.length">Cart contents: <span v-text="cart.join(', ')"></span></p>
         </header>
         <main v-if="showProduct">
             <figure>
-                <img v-bind:src="product.image" v-bind:alt="product.title">
+                <img height="250" v-bind:src="product.image" v-bind:alt="product.title">
             </figure>
+            <p v-text="'ID:'+ product.id"></p>
             <h2 v-text="product.title"></h2>
             <p v-text="product.description"></p>
             <p v-text="'Price: $' + product.price"></p>
@@ -88,13 +88,13 @@
         let webstore = new Vue({
             el: '#app', 
             data: {
-                sitename: 'Vue.js Pet Depot', 
+                sitename: 'After-school Lessons', 
                 product: {
                     id: 1001,
-                    title: 'cat food',
-                    description: 'meow !',
+                    title: 'Piano',
+                    description: 'Learn to play the piano from scratch!',
                     price: 9.99,
-                    image: "images/images.jpeg",
+                    image: "assets/treble_clef.jpeg",
                     availableInventory: 5
                 },
                 cart: [],
@@ -117,11 +117,15 @@
                 },
             },
             computed: {
+                // note: use the value of this function to control the checkout button
                 cartCount: function() {
                     return this.cart.length;
                 },
                 canAddToCart: function() {
                     return this.product.availableInventory > 0;
+                },
+                isCartEmpty: function() {
+                    return this.cart.length > 0;
                 }
             },
             methods: {
