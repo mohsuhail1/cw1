@@ -36,6 +36,16 @@
         </main>
         <main v-else>
                 <h2>Checkout</h2>
+                <section>
+                    <article v-for="item in cart">
+                        <h3 v-text="item.title"></h3>
+                        <p>Price: {{ item.price }}</p>
+                        <p>Quantity: {{ item.quantity }}</p>
+                        <p>Subtotal: {{ (item.price * item.quantity).toFixed(2) }}</p>
+                        <!-- note: add quantity of products -->
+                    </article>
+                </section>
+                <hr>
                 <p>
                     <strong>First Name:</strong>
                     <input v-model="order.firstName"/>
@@ -143,10 +153,13 @@
             computed: {
                 // note: use the value of this function to control the checkout button
                 cartCount: function() {
-                    return this.cart.length;
+                    return this.cart.reduce((total, item) => total + item.quantity, 0);
                 },
                 canShowCheckout: function() {
                     return this.cart.length > 0;
+                },
+                cartTotal: function() {
+                    return this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2);
                 }
             },
             methods: {
@@ -155,7 +168,19 @@
                 },
                 addToCart: function(product) {
                     if (this.canAddToCart(product)) {
-                        this.cart.push(product.id);
+                        let cartItem = this.cart.find(item => item.id === product.id);
+
+                        if (cartItem) {
+                            cartItem.quantity += 1;
+                        } else {
+                            this.cart.push({
+                                id: product.id,
+                                title: product.title,
+                                price: product.price,
+                                quantity: 1
+                            });
+                        }
+
                         product.availableInventory -= 1;
                     }
                 },
