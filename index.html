@@ -32,7 +32,8 @@
             <article v-for="product in sortedProducts" :key="product.id">
 
             <figure>
-                <img height="250" v-bind:src="product.image">
+                <img v-if="product.image.startsWith('assets/')" height="250" v-bind:src="product.image">
+                <span v-else v-bind:class="product.image" style="font-size: 120px;"></span>
             </figure>
 
             <h2 v-text="product.title"></h2>
