@@ -15,10 +15,8 @@
                 <span class="fa-solid fa-cart-shopping"></span>
                 Checkout
             </button>
-<!--            <p v-if="cart.length">Cart contents: <span v-text="cart.join(', ')"></span></p> -->
         </header>
         <main v-if="showProduct">
-            <!-- Added: search input and sort dropdown for filtering/sorting lessons -->
             <div>
                 <input v-model="searchQuery" placeholder="Search lessons..." />
                 <select v-model="sortBy">
@@ -31,15 +29,12 @@
                     <option value="desc">Descending</option>
                 </select>
             </div>
-
-            <!-- Updated: loops over sortedProducts instead of raw products so search & sort work -->
             <article v-for="product in sortedProducts" :key="product.id">
 
             <figure>
                 <img height="250" v-bind:src="product.image">
             </figure>
 
-            <!-- <p v-text="'ID:'+ product.id"></p> -->
             <h2 v-text="product.title"></h2>
             <p v-text="product.description"></p>
             <p v-text="'Price: $' + product.price"></p>
@@ -52,16 +47,13 @@
         <main v-else>
                 <h2>Checkout</h2>
                 <section>
-                    <!-- Updated: added index and :key so items can be removed cleanly -->
                     <article v-for="(item, index) in cart" :key="item.id">
                         <h3 v-text="item.title"></h3>
                         <p>Price: {{ item.price }}</p>
                         <p>Quantity: {{ item.quantity }}</p>
                         <p>Subtotal: {{ (item.price * item.quantity).toFixed(2) }}</p>
-                        <!-- Added: button to decrement quantity or remove item from cart -->
                         <button v-on:click="removeFromCart(item, index)">Remove</button>
                     </article>
-                    <!-- Added: displays total cart cost using your existing cartTotal computed property -->
                     <p><strong>Total: ${{ cartTotal }}</strong></p>
                 </section>
                 <hr>
@@ -73,7 +65,6 @@
                     <strong>Last Name:</strong>
                     <input v-model="order.lastName"/>
                 </p>
-                <!-- Added: phone number input required for checkout validation -->
                 <p>
                     <strong>Phone:</strong>
                     <input v-model="order.phone"/>
@@ -112,7 +103,6 @@
 
                 <p>First Name: {{ order.firstName }}</p>
                 <p>Last Name: {{ order.lastName }}</p>
-                <!-- Added: displays entered phone number in order summary -->
                 <p>Phone: {{ order.phone }}</p>
                 <p>Address: {{ order.address }}</p>
                 <p>City: {{ order.city }}</p>
@@ -121,7 +111,6 @@
                 <p>Method: {{ order.method }}</p>
                 <p>Gift: {{ order.gift }}</p>
 
-                <!-- Updated: disables Place Order until Name (letters only) and Phone (numbers only) are valid -->
                 <button v-if="canPlaceOrder" v-on:click="submitForm">Place Order</button>
                 <button v-else disabled>Place Order</button>
                 
@@ -132,9 +121,7 @@
             el: '#app', 
             data: {
                 sitename: 'After-school Lessons', 
-                // Added: replace with your hosted Express back-end URL (e.g. https://your-app.onrender.com)
-                backendUrl: 'http://localhost:3000',
-                // Added: state variables for search and sorting
+                backendUrl: 'https://cw1-mohammedsuhail.onrender.com',
                 searchQuery: '',
                 sortBy: 'title',
                 sortOrder: 'asc',
@@ -170,7 +157,6 @@
                 order: {
                     firstName: '',
                     lastName: '',
-                    // Added: phone field for validation and backend order payload
                     phone: '',
                     address: '',
                     city: '',
@@ -186,12 +172,10 @@
                     NV: 'Nevada'
                 },
             },
-            // Added: fetches lessons from your Express + MongoDB back-end when the app loads
             created: function() {
                 fetch(this.backendUrl + '/collection/lessons')
                     .then(response => response.json())
                     .then(data => {
-                        // Overwrites fallback hardcoded products once backend responds
                         if (Array.isArray(data) && data.length > 0) {
                             this.products = data;
                         }
@@ -199,7 +183,6 @@
                     .catch(err => console.log('Using local fallback products:', err));
             },
             computed: {
-                // note: use the value of this function to control the checkout button
                 cartCount: function() {
                     return this.cart.reduce((total, item) => total + item.quantity, 0);
                 },
@@ -209,13 +192,11 @@
                 cartTotal: function() {
                     return this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2);
                 },
-                // Added: validates that firstName contains only letters and phone contains only numbers
                 canPlaceOrder: function() {
                     let validName = /^[a-zA-Z\s]+$/.test(this.order.firstName.trim()) && this.order.firstName.trim().length > 0;
                     let validPhone = /^[0-9]+$/.test(this.order.phone.trim());
                     return validName && validPhone && this.cart.length > 0;
                 },
-                // Added: filters products by searchQuery and sorts them by sortBy and sortOrder
                 sortedProducts: function() {
                     let filtered = this.products.filter(product => {
                         let q = this.searchQuery.toLowerCase();
@@ -243,7 +224,6 @@
                             cartItem.quantity += 1;
                         } else {
                             this.cart.push({
-                                // Added: stores MongoDB _id alongside id so PUT requests work with MongoDB
                                 _id: product._id,
                                 id: product.id,
                                 title: product.title,
@@ -255,7 +235,6 @@
                         product.availableInventory -= 1;
                     }
                 },
-                // Added: restores 1 unit of inventory and decrements/removes item from cart
                 removeFromCart: function(item, index) {
                     let product = this.products.find(p => p.id === item.id);
                     if (product) {
@@ -267,8 +246,6 @@
                     } else {
                         this.cart.splice(index, 1);
                     }
-
-                    // Automatically go back to lessons page if cart is emptied
                     if (this.cart.length === 0) {
                         this.showProduct = true;
                     }
@@ -276,7 +253,6 @@
                 showCheckout() {
                     this.showProduct = !this.showProduct;
                 },
-                // Updated: sends POST request to save order and PUT requests to update inventory in MongoDB
                 submitForm() {
                     fetch(this.backendUrl + '/collection/orders', {
                         method: 'POST',
@@ -297,7 +273,6 @@
                     })
                     .then(response => response.json())
                     .then(data => {
-                        // Updates remaining availableInventory for each purchased lesson in MongoDB
                         this.cart.forEach(item => {
                             let product = this.products.find(p => p.id === item.id);
                             if (product && item._id) {
@@ -312,7 +287,6 @@
                         });
 
                         alert('Order Submitted, Thank you!');
-                        // Resets cart and returns to the lessons view after checkout
                         this.cart = [];
                         this.showProduct = true;
                     })
